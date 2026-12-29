@@ -1,4 +1,4 @@
-# Krooss, portfolio
+# byKrooss
 
 Site statique, sans installation ni compilation.
 
