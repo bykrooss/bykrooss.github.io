@@ -10,7 +10,7 @@ Tout est dans `js/contenu.js`. Mets l'image dans `img/`, la vidéo dans `videos/
 - `videos/nom.mp4` : la vidéo complète, ouverte par « Lire la vidéo » (100 Mo maximum par fichier sur GitHub).
 - `videos/nom-loop.mp4` : extrait court et muet qui tourne dans la scène 3D (facultatif).
 
-Il manque encore les vidéos `intro-stream`, `edit-perso-rp` et `edit-tiktok` : copie-les depuis le dossier `videos/` du site actuel, les noms sont déjà bons.
+Toutes les vidéos complètes sont dans `videos/`, avec leur aperçu `-loop`.
 
 ## Logos des logiciels
 Mets les fichiers officiels dans `img/logos/`, puis renseigne `logo:` dans `LOGICIELS` (`js/contenu.js`). Sans logo, un dessin à l'encre s'affiche.

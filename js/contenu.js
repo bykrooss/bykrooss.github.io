@@ -4,7 +4,7 @@
 
    titre    nom affiché
    detail   type et durée
-   genre    filtre de la galerie
+   genre    type de création (Intros, Edits...)
    groupe   facultatif : les créations du même groupe partagent un seul chapitre
    image    couverture (img/xxx.jpg)
    video    vidéo complète (videos/xxx.mp4)
