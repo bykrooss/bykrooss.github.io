@@ -73,7 +73,7 @@ const TRAITS = {
 /* ---------- flèches : glissent jusqu'au chapitre suivant ---------- */
 let trip = 0;
 function goTo(k) {
-  const c = chapters[Math.min(k, chapters.length - 1)], a = scrollY, hold = Math.max(0, c.offsetHeight - innerHeight), b = c.getBoundingClientRect().top + a + (k === C || k === G ? 4 : hold * .3), t0 = performance.now(), T = calm ? 1 : 1700, me = ++trip;
+  const c = chapters[Math.min(k, chapters.length - 1)], a = scrollY, hold = Math.max(0, c.offsetHeight - vh), b = c.getBoundingClientRect().top + a + (k === C || k === G ? 4 : hold * .3), t0 = performance.now(), T = calm ? 1 : 1700, me = ++trip;
   for (const n of ["wheel", "touchstart", "keydown"]) addEventListener(n, () => { if (me === trip) trip++; }, { once: true, passive: true });
   const go = t => { if (me !== trip) return; const p = clamp((t - t0) / T); scrollTo(0, a + (b - a) * smooth(p)); if (p < 1) requestAnimationFrame(go); }; requestAnimationFrame(go);
 }
@@ -99,7 +99,7 @@ const fx = !calm;
 
 /* ---------- position dans l'histoire ---------- */
 let tops = [], vh = innerHeight, pos = scrollY;
-const measure = () => { vh = innerHeight; tops = chapters.map(c => ({ y: c.getBoundingClientRect().top + scrollY, h: c.offsetHeight })); };
+const measure = () => { vh = chapters[0].firstElementChild.offsetHeight || innerHeight; /* ne bouge pas quand la barre d'adresse du téléphone se replie */ tops = chapters.map(c => ({ y: c.getBoundingClientRect().top + scrollY, h: c.offsetHeight })); };
 function where(y) { /* renvoie {s: étape continue, h: avancée dans la pause} */
   for (let i = 0; i < tops.length; i++) { const { y: t, h } = tops[i], end = t + h - vh; if (y <= end || i === tops.length - 1) { if (y >= t) return { s: i, h: clamp((y - t) / Math.max(1, end - t)) }; return i ? { s: i - clamp((t - y) / vh), h: 0 } : { s: 0, h: 0 }; } }
 }
@@ -156,8 +156,8 @@ async function start() {
       vec2 s=(c.xy/c.w-uMouse)*vec2(uAsp,1.); float k=exp(-dot(s,s)*26.)*(1.-uHide); v.xy+=normalize(s+1e-4)*k*.16; v.z+=k*.5*aR.z; c=projectionMatrix*v;
       float sz=mix(aC.w*sA*face(aN,A,a),bC.w*sB*face(bN,B,e),t); sz=mix(sz,.007+.034*aR.x*aR.x*aR.x,b*.75);
       vC=mix(aC.x<0.?uInk:aC.rgb,bC.x<0.?uInk:bC.rgb,t);
-      gl_Position=c; vec4 cz=projectionMatrix*(v+vec4(0.,0.,.03*mix(sA,sB,t),0.)); gl_Position.z=cz.z/cz.w*c.w; gl_PointSize=min(uMax,sz*2.*uPx/max(.2,-v.z))*step(.3,-v.z); if(sz<.0012||uHide>.995)gl_Position=vec4(9.);
-    }`, fragmentShader: `varying vec3 vC; void main(){ vec2 p=gl_PointCoord-.5; if(dot(p,p)>.25)discard; gl_FragColor=vec4(vC,1.); }` }));
+      gl_Position=c; vec4 cz=projectionMatrix*(v+vec4(0.,0.,.03*mix(sA,sB,t),0.)); gl_Position.z=cz.z/cz.w*c.w; gl_PointSize=min(uMax,sz*2.*uPx/max(.2,-v.z)+.9)*step(.3,-v.z); if(sz<.0012||uHide>.995)gl_Position=vec4(9.);
+    }`, alphaToCoverage: true, fragmentShader: `varying vec3 vC; void main(){ float r=length(gl_PointCoord-.5)*2.; float a=clamp((1.-r)/max(fwidth(r),1e-3)+.5,0.,1.); if(a<.02)discard; gl_FragColor=vec4(vC,a); }` }));
   ink.frustumCulled = false; scene.add(ink);
   const occ = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.ShaderMaterial({ colorWrite: false, side: 2, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, uniforms: { uCut: U.uCut }, vertexShader: COUPE + `void main(){ gl_Position=projectionMatrix*modelViewMatrix*vec4(coupe(position),1.); }`, fragmentShader: `void main(){ gl_FragColor=vec4(1.); }` })); occ.renderOrder = -1; occ.matrixAutoUpdate = false; occ.frustumCulled = false; scene.add(occ);
 
@@ -181,7 +181,7 @@ async function start() {
   const wantLoop = m => { const u = m.userData; if (u.tried || calm || !u.w.boucle) return; u.tried = 1; const v = document.createElement("video"); Object.assign(v, { muted: true, loop: true, playsInline: true, src: u.w.boucle }); v.addEventListener("playing", () => { const t = new THREE.VideoTexture(v); t.colorSpace = THREE.NoColorSpace; m.material.uniforms.t.value = t; }, { once: true }); u.v = v; v.play().catch(() => {}); };
 
   /* --- le tirage final : papier, trame, impact frames, coupe --- */
-  const rt = new THREE.WebGLRenderTarget(4, 4, { samples: small ? 0 : 4 });
+  const rt = new THREE.WebGLRenderTarget(4, 4, { samples: 4 });
   const kj = document.createElement("canvas"); kj.width = 1024; kj.height = 512; { const x = kj.getContext("2d"); x.fillStyle = "#fff"; x.font = "470px Boku"; x.textAlign = "center"; x.fillText("撃", 256, 425); x.fillText("斬", 768, 425); }
   const P = { t: { value: rt.texture }, kj: { value: new THREE.CanvasTexture(kj) }, paper: { value: new THREE.Color() }, ink: { value: new THREE.Color() }, acc: { value: new THREE.Color() }, k: { value: 9 }, kind: { value: 0 }, seed: { value: 0 }, asp: { value: 1 }, c: { value: new THREE.Vector2(.5, .5) }, px: { value: 1 }, cut: { value: 0 }, trait: { value: 0 }, sy: { value: .5 }, sh: { value: new THREE.Vector2() } };
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, uniforms: P, vertexShader: `varying vec2 u; void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`, fragmentShader: noise + `
@@ -221,13 +221,13 @@ async function start() {
   const e = new THREE.Euler(), q = new THREE.Quaternion(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), ms = { x: 0, y: 0, tx: 0, ty: 0 };
   /* matrice d'une étape : i = étape, h = avancée de la pause (0..1) */
   function layout(i, h, t, out) {
-    const tall = asp < .95, sway = calm ? 0 : 1; let x = 0, y = 0, z = 0, s = 1, rx = 0, ry = 0, rz = 0;
+    const tall = asp < .95, sway = calm || small ? 0 : 1; /* au repos sur téléphone, rien ne flotte */ let x = 0, y = 0, z = 0, s = 1, rx = 0, ry = 0, rz = 0;
     const m = h - .5;
     if (i === 0) { s = tall ? Math.min(vw / 4.15, H / 6) : Math.min(vw / 7.4, H / 5.1); x = 0; y = tall ? H * .13 : H * .12; rx = .05; ry = -.2 + h * .4 + ms.x * .3 + Math.sin(t * .4) * .06 * sway; y += Math.sin(t * .8) * .03 * sway; }
     else if (i <= NW) { const a = boxA[i - 1]; s = tall ? Math.min(vw * .9, H * .46 * a) : Math.min(vw * .58, H * .74 * a); x = tall ? 0 : vw * .135; y = tall ? H * .14 : H * .01; const f = i % 2 ? 1 : -1; ry = f * (-.3 + h * .34); rx = f * .05 * (1 - 2 * h); rz = f * -.02; }
     else if (i === C) { s = tall ? vw / 4.6 : Math.min(vw / 6.8, H / 4.3); y = tall ? H * .16 : H * .245; rx = .12; ry = car.rot; z = -1.5 * s; }
     else if (i === G) { s = 1; if (tall) s = .8; }
-    else if (i === K) { s = tall ? vw / 6 : Math.min(vw / 11, H / 5.6); x = tall ? -vw * .03 : vw * .27; y = tall ? H * .27 : -H * .02; rz = .5; ry = -.25 + m * .6; rx = .15 + Math.sin(t * .5) * .04 * sway; if (asp < 1.35 && !tall) { y = H * .24; s *= .8; x = vw * .05; } }
+    else if (i === K) { s = tall ? Math.min(vw / 6, H / 13.5) : Math.min(vw / 11, H / 5.6); x = tall ? -vw * .03 : vw * .27; y = tall ? H * .31 : -H * .02; rz = .5; ry = -.25 + m * .6; rx = .15 + Math.sin(t * .5) * .04 * sway; if (asp < 1.35 && !tall) { y = H * .24; s *= .8; x = vw * .05; } }
     else { s = tall ? Math.min(vw / 4, H * .42 / 3.6) : Math.min(vw / 7.6, H / 4.75); x = tall ? 0 : vw * .21; y = tall ? H * .2 : H * .045; ry = -.5 + h * .42 + Math.sin(t * .3) * .05 * sway; rx = .07; }
     if (i !== C) ry += ms.x * .16; rx += ms.y * .1;
     out.compose(v1.set(x, y, z), q.setFromEuler(e.set(rx, ry, rz)), v2.setScalar(s)); return s;
@@ -250,7 +250,7 @@ async function start() {
     ms.x += (ms.tx - ms.x) * .07; ms.y += (ms.ty - ms.y) * .07;
     const w = where(pos), a = Math.min(Math.floor(w.s), chapters.length - 1), f = w.s - a, b = Math.min(a + 1, chapters.length - 1);
     bind(a, b); setActive(Math.abs(where(scrollY).s - Math.round(w.s)) > .45 ? -1 : f < .16 ? a : f > .84 ? b : -1);
-    const near = f < .5 ? a : b, first = side < 0;
+    const near = (side === a || side === b) && Math.abs(f - .5) < .05 ? side : f < .5 ? a : b, first = side < 0;
     if (near !== side) { const up = Math.max(near, side), dn = Math.min(near, side); side = near; const p = night[near];
       if (!first) { const col = near >= 1 && near <= NW ? CREATIONS[CH[near - 1][0]].couleur : "#e8202a"; if (Math.abs(up - dn) > 1 || p !== pol) hit(up === K && dn === G ? 2 : p !== pol ? 1 : 0, col, now); else if (near <= NW && near) hit(0, col, now); }
       pol = p; root.classList.toggle("night", !!p); if (first || fx) polV = p; }
@@ -271,7 +271,7 @@ async function start() {
     const br = Math.sin(f * Math.PI); cam.position.set(ms.x * .25, -ms.y * .15, Z - br * 2.6); cam.rotation.set(0, 0, br * .22 * (a % 2 ? 1 : -1)); DU.uZ.value = (a + smooth(f)) * 9 + clock * .12;
     /* temps d'animation par images tenues, comme en animation */
     const el = now - hitT, st = el < 65 ? 0 : el < 150 ? 1 : el < 240 ? 2 : 3 + Math.floor((el - 240) / 75); P.k.value = P.kind.value > .5 ? st : Math.floor(el / 60); if (P.kind.value < .5 && P.k.value > 5) P.k.value = 9;
-    P.seed.value = Math.floor(now / 83) % 97; const c = 1 - clamp((now - cutT - 200) / 650), coup = clock - sabre; P.cut.value = now - cutT < 200 ? .0 : now - cutT < 850 ? c * c * c : 0; const sk = el < 420 && !calm ? (1 - el / 420) * (P.kind.value > .5 ? .02 : .009) : 0; P.sh.value.set((Math.floor(now / 45) % 2 ? 1 : -1) * sk, (Math.floor(now / 70) % 2 ? 1 : -1) * sk * .7); if (coup > .05 && coup < .3 && a === 0) P.sh.value.x += (Math.floor(now / 45) % 2 ? 1 : -1) * .006 * (1 - coup / .3);
+    P.seed.value = small && el > 900 && clock - sabre > .5 ? 7 : Math.floor(now / 83) % 97; const c = 1 - clamp((now - cutT - 200) / 650), coup = clock - sabre; P.cut.value = now - cutT < 200 ? .0 : now - cutT < 850 ? c * c * c : 0; const sk = el < 420 && !calm ? (1 - el / 420) * (P.kind.value > .5 ? .02 : .009) * (small ? (P.kind.value > .5 ? .35 : 0) : 1) : 0; P.sh.value.set((Math.floor(now / 45) % 2 ? 1 : -1) * sk, (Math.floor(now / 70) % 2 ? 1 : -1) * sk * .7); if (!small && coup > .05 && coup < .3 && a === 0) P.sh.value.x += (Math.floor(now / 45) % 2 ? 1 : -1) * .006 * (1 - coup / .3);
     v1.setFromMatrixPosition(f < .5 ? U.A.value : U.B.value); P.c.value.set(.5 + v1.x / vw, .5 + v1.y / H);
     renderer.setRenderTarget(rt); renderer.render(scene, cam); renderer.setRenderTarget(null); renderer.render(post, pc);
     /* appareil lent : on allège tout seul */

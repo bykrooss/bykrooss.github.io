@@ -39,7 +39,7 @@ h2{font-size:clamp(38px,4.6vw,72px)}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 [lang=ja]{font-family:Boku,"Yu Mincho",serif}
 :focus-visible{outline:3px solid var(--ink);outline-offset:4px}
-#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#scene{position:fixed;inset:0;width:100%;height:100vh;height:100lvh;display:block;touch-action:pan-y}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -140,14 +140,16 @@ main{overflow-x:clip;position:relative;z-index:2;pointer-events:none}main :is(a,
 .skill ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 36px;margin-top:34px;max-width:600px}
 .skill h3{font-size:27px;margin-bottom:6px}.skill li p{font-size:16px;line-height:1.45}
 .tools{margin-top:34px;border-top:3px solid var(--ink);max-width:640px;width:100%;overflow:hidden;pointer-events:auto;padding-bottom:10px;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
-.skill .tools ul{display:flex;gap:22px;margin:0;max-width:none;width:max-content;animation:corde 38s linear infinite}
-.tools:hover ul{animation-play-state:paused}
+.skill .tools ul{display:flex;gap:22px;margin:0;max-width:none;width:max-content;animation:corde 38s linear infinite;will-change:transform}
+/* animations réduites : pas de défilement, toutes les plaques restent visibles */
+@media (prefers-reduced-motion:reduce){.skill .tools ul{flex-wrap:wrap;width:auto}.tools li[aria-hidden]{display:none}}
 @keyframes corde{to{transform:translateX(calc(-50% - 11px))}}
-.tools li{position:relative;flex:none;display:flex;align-items:center;gap:14px;margin-top:26px;padding:14px 22px 13px 16px;background:var(--ink);color:var(--paper);transform-origin:50% -26px;animation:balance 3.4s ease-in-out var(--d) infinite alternate;clip-path:polygon(calc(50% - 1.5px) -30px,calc(50% + 1.5px) -30px,calc(50% + 1.5px) 2px,99% 0,100% 50%,98.5% 100%,50% 98%,1% 100%,0 48%,1.5% 1px,calc(50% - 1.5px) 2px)}
+.tools li{will-change:transform;backface-visibility:hidden;position:relative;flex:none;display:flex;align-items:center;gap:14px;margin-top:26px;padding:14px 22px 13px 16px;background:var(--ink);color:var(--paper);transform-origin:50% -26px;animation:balance 3.4s ease-in-out var(--d) infinite alternate;clip-path:polygon(calc(50% - 1.5px) -30px,calc(50% + 1.5px) -30px,calc(50% + 1.5px) 2px,99% 0,100% 50%,98.5% 100%,50% 98%,1% 100%,0 48%,1.5% 1px,calc(50% - 1.5px) 2px)}
 .tools li::before{content:"";position:absolute;left:calc(50% - 1.5px);top:-30px;width:3px;height:32px;background:var(--ink)}
 @keyframes balance{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
 .tools :is(svg,img){width:46px;height:46px;object-fit:contain;flex:none}.tools path{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}
 .tools span{font:24px/1 Pinceau,cursive;white-space:nowrap}.tools small{display:block;font:14px/1.3 Zen,sans-serif;margin-top:4px;opacity:.8}
+@media(max-width:760px){.skill .tools ul{animation-duration:27s}}
 @media(max-width:1000px){.skill>div{padding-right:var(--g);justify-content:flex-end}.skill ul{gap:16px 20px;margin-top:18px}.skill h3{font-size:22px}.skill li p{font-size:15px;line-height:1.35}.tools{margin-top:16px}.tools :is(svg,img){width:36px;height:36px}}
 </style>
 <section class="ch skill" id="savoir-faire"><div>
