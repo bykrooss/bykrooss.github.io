@@ -15,8 +15,8 @@ Il manque encore les vidéos `intro-stream`, `edit-perso-rp` et `edit-tiktok` : 
 ## Logos des logiciels
 Mets les fichiers officiels dans `img/logos/`, puis renseigne `logo:` dans `LOGICIELS` (`js/contenu.js`). Sans logo, un dessin à l'encre s'affiche.
 
-## Avant la mise en ligne
-Complète les mentions légales dans `index.html` : cherche « À COMPLÉTER ».
+## Mentions légales
+Le site est présenté comme personnel. Dès que tu factures avec un statut, ajoute statut, adresse, téléphone et SIRET dans `index.html` (section « Éditeur du site »).
 
 Deux créations avec le même `groupe` partagent un chapitre (c'est le cas des edits).
 
