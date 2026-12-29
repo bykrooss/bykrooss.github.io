@@ -99,7 +99,7 @@ async function start() {
   const small = matchMedia("(pointer:coarse)").matches || innerWidth < 760, N = small ? 56000 : 130000;
   const renderer = new THREE.WebGLRenderer({ canvas: $("#scene"), antialias: false, powerPreference: "high-performance" });
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace; /* on travaille directement en couleurs d'écran */
-  const [imgs] = await Promise.all([Promise.all(CREATIONS.map(c => load(c.image))), ...[["40px Boku", "衝撃編集"], ["40px Pinceau", "K"]].map(a => document.fonts.load(...a).catch(() => {}))]);
+  const [imgs] = await Promise.all([Promise.all(CREATIONS.map(async c => (c.boucle && await load(c.image.replace(".jpg", "-1.jpg"))) || load(c.image))) /* première image de l'aperçu : le démarrage de la vidéo ne se voit pas */, ...[["40px Boku", "衝撃編集"], ["40px Pinceau", "K"]].map(a => document.fonts.load(...a).catch(() => {}))]);
   const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(35, 1, .1, 60);
   const shapes = [F.titre(N, innerWidth < innerHeight * .95)];
   const blank = document.createElement("canvas"); blank.width = 16; blank.height = 9;
@@ -145,7 +145,7 @@ async function start() {
   const noise = `float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);} float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);} float fb(vec2 p){return n(p)*.55+n(p*2.3)*.28+n(p*5.1)*.17;}`;
   const planes = pics.map((im, i) => {
     const tex = new THREE.Texture(im); tex.needsUpdate = true; tex.colorSpace = THREE.NoColorSpace; tex.minFilter = THREE.LinearFilter; tex.generateMipmaps = false;
-    const as = im.width / im.height, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1 / as, 24, 14), new THREE.ShaderMaterial({ side: 2, uniforms: { t: { value: tex }, a: { value: 0 }, dim: { value: 1 }, as: { value: as }, tm: U.uT }, vertexShader: `varying vec2 u; uniform float tm; void main(){u=uv;vec3 p=position;p.z+=.012*sin(p.x*7.+tm*.9)+.004;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`, fragmentShader: noise + `varying vec2 u; uniform sampler2D t; uniform float a,as,dim; void main(){ vec2 g=gl_FrontFacing?u:vec2(1.-u.x,u.y); vec2 q=u*vec2(as,1.); float k=fb(q*4.+3.); if(k>a*1.25-.1)discard; vec2 e=min(u,1.-u)*vec2(as,1.); float r=(fb(q*13.)-.3)*.035+n(q*vec2(90.,90.))*.004; if(min(e.x,e.y)<r)discard; gl_FragColor=vec4(texture2D(t,g).rgb*dim*(gl_FrontFacing?1.:.45),1.); }` }));
+    const as = im.width / im.height, m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1 / as, 24, 14), new THREE.ShaderMaterial({ side: 2, uniforms: { t: { value: tex }, a: { value: 0 }, dim: { value: 1 }, as: { value: as }, tm: small ? { value: 0 } : U.uT }, vertexShader: `varying vec2 u; uniform float tm; void main(){u=uv;vec3 p=position;p.z+=.012*sin(p.x*7.+tm*.9)+.004;gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.);}`, fragmentShader: noise + `varying vec2 u; uniform sampler2D t; uniform float a,as,dim; void main(){ vec2 g=gl_FrontFacing?u:vec2(1.-u.x,u.y); vec2 q=u*vec2(as,1.); float k=fb(q*4.+3.); if(k>a*1.25-.1)discard; vec2 e=min(u,1.-u)*vec2(as,1.); float r=(fb(q*13.)-.3)*.035+n(q*vec2(90.,90.))*.004; float d=min(e.x,e.y)-r, o=clamp(d/max(fwidth(d),1e-4)+.5,0.,1.); if(o<.02)discard; gl_FragColor=vec4(texture2D(t,g).rgb*dim*(gl_FrontFacing?1.:.45),o); }`, alphaToCoverage: true }));
     m.visible = false; m.userData = { as, w: CREATIONS[i] }; scene.add(m); return m;
   });
   /* --- les lettres de l'accueil, pleines quand tout est en place : une moitié de chaque côté de la coupe --- */
@@ -155,7 +155,7 @@ async function start() {
   const wantLoop = (m, jouer = true) => { const u = m.userData; if (u.tried || calm || !u.w.boucle) return; u.tried = 1; const v = document.createElement("video"); Object.assign(v, { muted: true, loop: true, playsInline: true, preload: "auto", src: u.w.boucle }); v.addEventListener("playing", () => { const t = new THREE.VideoTexture(v); t.colorSpace = THREE.NoColorSpace; m.material.uniforms.t.value = t; }, { once: true }); u.v = v; if (jouer) v.play().catch(() => {}); };
 
   /* --- le tirage final : papier, trame, impact frames, coupe --- */
-  const rt = new THREE.WebGLRenderTarget(4, 4, { samples: small ? 2 : 4 }), rt2 = rt.clone(); /* la page qui part et celle qui arrive */
+  const rt = new THREE.WebGLRenderTarget(4, 4, { samples: 4 }), rt2 = rt.clone(); /* la page qui part et celle qui arrive */
   const kj = document.createElement("canvas"); kj.width = 1024; kj.height = 512; { const x = kj.getContext("2d"); x.fillStyle = "#fff"; x.font = "470px Boku"; x.textAlign = "center"; x.fillText("撃", 256, 425); x.fillText("斬", 768, 425); }
   const P = { t: { value: rt.texture }, kj: { value: new THREE.CanvasTexture(kj) }, paper: { value: new THREE.Color() }, ink: { value: new THREE.Color() }, acc: { value: new THREE.Color() }, k: { value: 9 }, kind: { value: 0 }, seed: { value: 0 }, asp: { value: 1 }, c: { value: new THREE.Vector2(.5, .5) }, px: { value: 1 }, t2: { value: rt2.texture }, paper2: { value: new THREE.Color() }, ink2: { value: new THREE.Color() }, ouv: { value: 0 }, fil: { value: 0 }, pente: { value: 1 }, trait: { value: 0 }, sy: { value: .5 }, sh: { value: new THREE.Vector2() } };
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, uniforms: P, vertexShader: `varying vec2 u; void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}`, fragmentShader: noise + `
@@ -199,6 +199,7 @@ async function start() {
   const e = new THREE.Euler(), q = new THREE.Quaternion(), v1 = new THREE.Vector3(), v2 = new THREE.Vector3(), ms = { x: 0, y: 0, tx: 0, ty: 0 };
   /* matrice d'une étape : i = étape, h = avancée de la pause (0..1) */
   function layout(i, h, t, out) {
+    if (small && i !== C) h = .42; /* sur téléphone le décor est déjà posé quand il arrive : il ne tourne plus pendant la pause */
     const tall = asp < .95, sway = calm || small ? 0 : 1; /* au repos sur téléphone, rien ne flotte */ let x = 0, y = 0, z = 0, s = 1, rx = 0, ry = 0, rz = 0;
     const m = h - .5;
     if (i === 0) { s = tall ? Math.min(vw / 5.7, H / 7) : Math.min(vw / 7.4, H / 5.1); x = 0; y = tall ? H * .1 : H * .12; rx = .05; ry = -.2 + h * .4 + ms.x * .3 + Math.sin(t * .4) * .06 * sway; y += Math.sin(t * .8) * .03 * sway; }
@@ -268,9 +269,9 @@ async function start() {
     v1.setFromMatrixPosition(U.A.value); if (part === 0) P.sy.value = .5 + v1.y / H; P.c.value.set(.5 + v1.x / vw, .5 + v1.y / H); renderer.setRenderTarget(null); renderer.render(post, pc);
     /* appareil lent : on allège tout seul */
     if (++frames > 30 && !document.hidden) { slow = slow * .95 + raw * .05; if (slow > 45 && frames > 90 && !trip && f === 0) { frames = 0; slow = 16; if (dpr > 1.35) { dpr = 1.35; resize(); } else if (geo.drawRange.count > N * .5) geo.setDrawRange(0, Math.floor(N * .5)); } }
-    if (late.length && frames > 20 && f === 0) { const i = NW + 1 + [0, 1, 2].findIndex(j => !shapes[NW + 1 + j]); if (i > NW) ensure(i);
+    if (late.length && frames > 4 && f === 0 && !trip) { const i = NW + 1 + [0, 1, 2].findIndex(j => !shapes[NW + 1 + j]); if (i > NW) ensure(i);
       /* puis chaque forme est envoyée à la carte graphique en avance, à l'arrêt, une à la fois */
-      else if (chaud < shapes.length && shapes[chaud] === false) chaud++; else if (frames % 12 === 0 && chaud < shapes.length) { const p = pack(chaud++); warm.geometry.setAttribute("position", p[0]); warm.geometry.setAttribute("aN", p[1]); } }
+      else if (chaud < shapes.length && shapes[chaud] === false) chaud++; else if (chaud < shapes.length) { const p = pack(chaud++); warm.geometry.setAttribute("position", p[0]); warm.geometry.setAttribute("aN", p[1]); } }
   }
   let sy = scrollY; addEventListener("scroll", () => { const y = scrollY; if (Math.abs(y - sy) < 6) return; sy = y; }, { passive: true });
   let lw = innerWidth; addEventListener("resize", () => { if (small && innerWidth === lw) return measure(); lw = innerWidth; resize(); });
