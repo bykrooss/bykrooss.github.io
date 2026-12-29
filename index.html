@@ -224,6 +224,16 @@ body{font-size:15px}h2{font-size:clamp(26px,8.6vh,40px)}.ch>div{padding-top:52px
 </style>
 
 <style>
+/* textes : posés sur l'écran, indépendants du défilement ; ils glissent en place d'un seul mouvement */
+[data-pret] .ch>div{position:fixed;inset:0 0 auto}
+.js [data-pret] .ch>div>:not(.neon){transition:opacity .4s,translate .75s cubic-bezier(.16,1,.3,1),visibility 0s;clip-path:none}
+.js [data-pret] .ch:not(.on)>div>:not(.neon){opacity:0;visibility:hidden;clip-path:none;translate:0 46px;transition:opacity .16s,translate 0s .17s,visibility 0s .17s}
+.js [data-pret] .ch:not(.on)>div>.sfx{translate:0 -70px}
+.js [data-pret] .ch>div>h2+*{transition-delay:.05s}.js [data-pret] .ch>div>h2+*+*{transition-delay:.1s}.js [data-pret] .ch:not(.on)>div>*{transition-delay:0s,.17s,.17s!important}
+.js [data-pret] .hero:not(.on) .neon{visibility:hidden;transition:opacity .15s,visibility 0s .15s}
+.js [data-pret] .ch>div>.go{clip-path:polygon(1% 10%,30% 2%,64% 7%,99% 0,97% 48%,100% 91%,66% 96%,33% 91%,0 100%,2.5% 52%)}
+</style>
+<style>
 dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:16px var(--g);background:#050505;color:#f6f7f5}
 dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px}
 dialog::backdrop{background:#050505}
@@ -252,6 +262,6 @@ dialog>div{display:flex;justify-content:space-between;align-items:center;gap:16p
 <p>Ce site ne dépose aucun cookie, ne mesure pas son audience et ne contient aucun formulaire. Si tu écris par e-mail ou sur Discord, tes informations servent uniquement à te répondre, et tu peux demander leur suppression à la même adresse. L'hébergeur peut enregistrer l'adresse IP des visiteurs pour la sécurité de son service.</p>
 </article></dialog>
 
-<script type="module" src="js/site.js?v=7"></script>
+<script type="module" src="js/site.js?v=8"></script>
 </body>
 </html>

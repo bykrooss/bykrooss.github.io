@@ -54,7 +54,7 @@ const lieu = k => { const c = chapters[k]; return c.getBoundingClientRect().top 
 function goTo(k) {
   k = Math.min(k, chapters.length - 1); const b = Math.round(lieu(k));
   if (!document.body.dataset.pret || calm) return scrollTo(0, b);
-  trip = { k, a: pos, b, p: 0, T: 1.7 };
+  trip = { k, a: pos, b, p: 0, T: 1.7 }; scrollTo(0, b); /* la page saute d'un coup à destination, invisible : seule l'image fait le trajet */
 }
 /* un vrai glissement du doigt ou la molette reprend la main ; un simple appui, non */
 for (const n of ["wheel", "touchmove", "keydown"]) addEventListener(n, () => { trip = null; }, { passive: true });
@@ -238,14 +238,14 @@ async function start() {
   let last = performance.now(), slow = 0, frames = 0, running = true;
   function frame(now) {
     if (!running) return; requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000), raw = now - last; last = now; clock += dt;
-    if (trip) { trip.p = Math.min(1, trip.p + Math.min(dt, .034) / trip.T); const e = trip.p, q = e * e * e * (e * (e * 6 - 15) + 10); pos = trip.a + (trip.b - trip.a) * q; scrollTo(0, Math.round(pos)); if (e >= 1) trip = null; }
+    if (trip) { trip.p = Math.min(1, trip.p + Math.min(dt, .034) / trip.T); const e = trip.p, q = e * e * e * (e * (e * 6 - 15) + 10); pos = trip.a + (trip.b - trip.a) * q; if (e >= 1) trip = null; }
     else pos += (scrollY - pos) * (calm ? 1 : 1 - Math.exp(-dt * 6.5)); if (!trip && Math.abs(scrollY - pos) < .6) pos = scrollY;
     ms.x += (ms.tx - ms.x) * .07; ms.y += (ms.ty - ms.y) * .07;
     const w = where(pos), a = Math.min(Math.floor(w.s), chapters.length - 1), f = w.s - a, b = Math.min(a + 1, chapters.length - 1);
     if (a !== va) { de = a >= va ? 0 : 1; va = a; } if (f === 0) de = 0;
     /* av : avancée du passage dans le sens où l'on défile, de = 1 quand on remonte */
     const av = f === 0 ? 0 : de ? 1 - f : f, part = de ? b : a, vers = de ? a : b;
-    setActive(Math.abs(where(scrollY).s - Math.round(w.s)) > .45 ? -1 : f < (trip ? .02 : .1) ? a : f > (trip ? .995 : .93) ? b : -1); /* le texte n'apparaît qu'une fois la page posée */
+    setActive(Math.abs(where(scrollY).s - Math.round(w.s)) > .45 ? -1 : f < .08 ? a : f > .9 ? b : -1);
     const near = f === 0 ? a : Math.abs(av - .13) < .03 && (side === a || side === b) ? side : av < .13 ? part : vers, first = side < 0;
     if (near !== side) { const up = Math.max(near, side), dn = Math.min(near, side); side = near; const p = night[near];
       if (!first) { const col = near >= 1 && near <= NW ? CREATIONS[CH[near - 1][0]].couleur : "#e8202a"; if (Math.abs(up - dn) > 1 || p !== pol) hit(up === K && dn === C ? 2 : p !== pol ? 1 : 0, col, now); else if (near <= NW && near) hit(0, col, now); }
