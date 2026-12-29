@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Krooss, monteur vidéo</title>
+<meta name="claude:search" content="Portfolio de Krooss, monteur vidéo et cinematic artist. Site 3D qui se visite à la molette : le nom Krooss en lettres 3D à l'encre, tranché par un katana devant un soleil rouge, se défait en particules, chaque vidéo se recompose en couleur, avec des impact frames de manga, un carrousel 3D, une galerie en planche de manga, un katana qui tranche une pellicule et un torii sous la lune.">
+<meta name="description" content="Krooss, monteur vidéo et cinematic artist à Marseille. Edits, clips, intros de stream et cinématiques 3D.">
+<style>
+@font-face{font-family:Pinceau;src:url(fonts/protest.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Boku;src:url(fonts/yuji.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Zen;font-weight:400;src:url(fonts/zen-400.woff2) format("woff2");font-display:swap}
+@font-face{font-family:Zen;font-weight:700;src:url(fonts/zen-700.woff2) format("woff2");font-display:swap}
+:root{--paper:#f3f4f2;--ink:#080808;--soft:#4b4d4c;--g:clamp(18px,4vw,64px)}
+.night{--paper:#050505;--ink:#f6f7f5;--soft:#b4b7b5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.55 Zen,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0;padding:0;font-weight:400}ul{list-style:none}a{color:inherit}
+h1,h2,h3{font-family:Pinceau,"Segoe Print",cursive;line-height:1}
+h2{font-size:clamp(38px,4.6vw,72px)}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+[lang=ja]{font-family:Boku,"Yu Mincho",serif}
+:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+#scene{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<style>
+.top{position:fixed;inset:0 0 auto;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px var(--g);color:#fff;mix-blend-mode:difference;transition:transform .3s}.top.off:not(:focus-within){transform:translateY(-110%)}
+.top>a{font:30px/1 Pinceau,cursive;text-decoration:none;min-height:44px;display:flex;align-items:center}
+.top div{display:flex;gap:clamp(14px,2.2vw,32px);align-items:center}
+.top nav{display:flex;gap:inherit}
+.top nav a,.top button{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-size:16px}
+.top nav a:hover,.top nav a[aria-current],.top button:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:6px}
+@media(max-width:760px){.top nav a:is([href="#videos"],[href="#savoir-faire"]){display:none}}
+</style>
+<header class="top"><a href="#accueil">Krooss</a><div><nav aria-label="Navigation"><a href="#videos">Vidéos</a><a href="#galerie">Galerie</a><a href="#savoir-faire">Savoir-faire</a><a href="#contact">Contact</a></nav></div></header>
+
+<style>
+main{overflow-x:clip;position:relative;z-index:2;pointer-events:none}main :is(a,button){pointer-events:auto}
+.ch{height:210vh;height:210svh}.ch>div{position:sticky;top:0;height:100vh;height:100svh;padding:84px var(--g) clamp(28px,5vh,64px);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start}
+.ch>div>*{transition:opacity .3s,clip-path .55s cubic-bezier(.6,0,.1,1);clip-path:inset(-20% -20% -20% -10%)}
+.js .ch:not(.on)>div>*{opacity:0;clip-path:inset(-20% 100% -20% -10%);transition-duration:.18s}
+.impact :is(main,.top){opacity:0}
+.hero>div{align-items:center!important}
+.hero h1{font-size:clamp(88px,18vw,260px);line-height:.8}
+/* une fois la scène prête, les lettres 3D remplacent le titre (gardé pour les lecteurs d'écran) */
+[data-pret] .hero h1{position:absolute;opacity:0!important}
+.hero>div{padding-bottom:clamp(182px,23vh,216px)}
+.neon{--n:#ff2d20;position:absolute;left:50%;bottom:clamp(14px,3vh,34px);width:max-content;max-width:calc(100vw - 24px);translate:-50% 0;display:grid;justify-items:center;gap:10px;padding:20px clamp(26px,4.5vw,72px) 16px;text-align:center;text-decoration:none;color:#fff;background:#080808;font-family:Pinceau,cursive;text-shadow:0 0 3px #fff8,0 0 10px var(--n),0 0 24px var(--n),0 0 48px var(--n);animation:neon 5.5s linear infinite}
+.js .hero.on .neon{clip-path:polygon(1.5% 9%,18% 2%,47% 6%,76% 0,99% 5%,97.5% 34%,100% 62%,98% 95%,71% 98%,44% 94%,20% 100%,2% 95%,0 60%,2.5% 33%)}
+.neon strong{font-weight:400;font-size:clamp(22px,2.5vw,38px);line-height:1.1}.neon span{font-size:clamp(19px,1.7vw,26px);line-height:1;color:#ffb9b2}
+@keyframes fleche{from{transform:translateY(-3px)}to{transform:translateY(7px)}}
+.neon:hover{background:#2a0503}
+@media(max-height:680px){.hero .ku{display:none}}
+.hero .ku{position:absolute;left:var(--g);top:104px;writing-mode:vertical-rl;font-size:clamp(34px,4.6vw,76px);line-height:1}
+.go{display:inline-flex;align-items:center;min-height:52px;padding:0 26px;background:var(--ink);color:var(--paper);text-decoration:none;font-weight:700;margin-top:22px;clip-path:polygon(1% 10%,30% 2%,64% 7%,99% 0,97% 48%,100% 91%,66% 96%,33% 91%,0 100%,2.5% 52%)}
+.go:hover{background:var(--c,var(--soft));color:#080808}
+</style>
+<style>
+#down{position:fixed;left:50%;bottom:12px;z-index:4;translate:-50% 0;width:78px;height:60px;display:grid;place-items:center;background:#080808;clip-path:polygon(4% 12%,40% 3%,97% 0,100% 55%,95% 96%,48% 100%,2% 93%,0 50%);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
+#down.show{opacity:1;visibility:visible}#down:hover{background:#2a0503}
+.impact #down{opacity:0}
+#down svg,.neon svg{width:46px;height:38px;fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #ff2d20) drop-shadow(0 0 11px #ff2d20);animation:fleche 1.3s ease-in-out infinite alternate}
+</style>
+<button type="button" id="down" aria-label="Chapitre suivant"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M6 6l18 13L42 6M6 21l18 13 18-13"/></svg></button>
+<main id="main">
+<section class="ch hero" id="accueil"><div>
+  <span class="ku" lang="ja" aria-hidden="true">クルース</span>
+  <h1>Krooss</h1>
+  <a class="neon" id="go" href="#videos"><strong>Monteur vidéo et cinematic artist à Marseille</strong><span>Fais défiler pour dégainer</span><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M6 6l18 13L42 6M6 21l18 13 18-13"/></svg></a>
+</div></section>
+
+<style>
+.work h2+p{margin-top:12px;color:var(--soft)}
+.work>div{padding-right:62vw}
+.duo{display:flex;flex-wrap:wrap;gap:20px 40px;margin-top:20px}.duo h3{font-size:27px}.duo p{color:var(--soft)}.duo .go{margin-top:10px}
+.sfx{position:absolute;right:calc(var(--g)*.7);bottom:7vh;writing-mode:vertical-rl;font-size:clamp(64px,13vh,150px);line-height:.86;color:var(--c);transform:rotate(7deg);-webkit-text-stroke:.045em currentColor;filter:drop-shadow(5px 5px 0 #050505) drop-shadow(-2px -2px 0 #050505);white-space:nowrap}
+.sens{position:absolute;right:var(--g);bottom:2.4vh;font-size:15px;color:var(--soft)}
+@media(max-width:760px){.work>div,.skill>div{padding-bottom:86px!important}.work>div{padding-right:var(--g)}.hero .ku{display:none}.sfx{right:26px;bottom:33svh;font-size:58px}.sens{display:none}}
+</style>
+<div id="videos"></div>
+
+<style>
+.caro>div{align-items:center;text-align:center;padding-bottom:88px!important}
+.caro h2{min-height:1em}.caro p{color:var(--soft);margin-top:8px}
+.ctl{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 26px;align-items:center;margin-top:18px}.ctl .go{margin:0}
+.ctl button:not(.go){min-height:48px;text-decoration:underline;text-underline-offset:6px;text-decoration-thickness:2px}
+.ch.caro{height:330vh;height:330svh}
+</style>
+<section class="ch caro" id="carrousel" aria-label="Carrousel des créations"><div>
+  <h2 id="ct" aria-live="polite"></h2><p id="cd"></p>
+  <div class="ctl"><button type="button" id="cp">Précédente</button><button type="button" class="go" id="cl">Lire la vidéo</button><button type="button" id="cn">Suivante</button></div>
+</div></section>
+
+<style>
+.ch.gal{height:auto}.ch.gal>div{position:static;height:auto;min-height:100vh;padding-block:120px 90px;max-width:1500px;margin:auto;justify-content:center}
+.filt{display:flex;flex-wrap:wrap;gap:6px 26px;margin:14px 0 24px}.filt button{min-height:44px;font-size:18px}
+.filt [aria-pressed=true]{text-decoration:underline;text-decoration-thickness:4px;text-underline-offset:7px;font-weight:700}
+#grid{display:grid;gap:clamp(8px,1vw,14px);width:100%;perspective:1400px}
+.row{display:flex;height:clamp(230px,38vh,420px)}
+.case{position:relative;flex:var(--f) 1 0;margin-inline:calc(var(--l,0)*-1) 0;background:var(--ink);clip-path:var(--p);transition:transform .35s cubic-bezier(.2,.8,.2,1);text-align:left}
+.case i{position:absolute;inset:5px;clip-path:var(--p);overflow:hidden}
+.case :is(img,video){width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.case:is(:hover,:focus-visible) :is(img,video){transform:scale(1.07)}
+.case:is(:hover,:focus-visible){transform:translateZ(46px) rotateX(3deg);z-index:2}
+.case b{position:absolute;left:calc(var(--l,0px) + 16px);bottom:14px;background:var(--paper);color:var(--ink);padding:7px 14px 6px;font:400 25px/1 Pinceau,cursive}
+.case b small{display:block;font:15px/1.3 Zen,sans-serif;color:var(--soft);margin-top:3px}
+@media(max-width:760px){.row{display:contents}.case{height:52vw;margin:0;--p:polygon(0 0,100% 3%,100% 97%,0 100%)!important;--l:0px!important}.case:nth-child(even){--p:polygon(0 3%,100% 0,100% 100%,0 97%)!important}}
+</style>
+<section class="ch gal" id="galerie"><div>
+  <h2>Mes meilleures créations</h2>
+  <div class="filt" id="filt" role="group" aria-label="Filtrer les créations"></div>
+  <div id="grid"></div>
+</div></section>
+
+<style>
+.skill>div{justify-content:center;padding-right:46vw}
+.skill ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 36px;margin-top:34px;max-width:600px}
+.skill h3{font-size:27px;margin-bottom:6px}.skill li p{font-size:16px;line-height:1.45}
+.tools{margin-top:34px;border-top:3px solid var(--ink);max-width:640px;width:100%;overflow:hidden;pointer-events:auto;padding-bottom:10px;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.skill .tools ul{display:flex;gap:22px;margin:0;max-width:none;width:max-content;animation:corde 38s linear infinite}
+.tools:hover ul{animation-play-state:paused}
+@keyframes corde{to{transform:translateX(calc(-50% - 11px))}}
+.tools li{position:relative;flex:none;display:flex;align-items:center;gap:14px;margin-top:26px;padding:14px 22px 13px 16px;background:var(--ink);color:var(--paper);transform-origin:50% -26px;animation:balance 3.4s ease-in-out var(--d) infinite alternate;clip-path:polygon(calc(50% - 1.5px) -30px,calc(50% + 1.5px) -30px,calc(50% + 1.5px) 2px,99% 0,100% 50%,98.5% 100%,50% 98%,1% 100%,0 48%,1.5% 1px,calc(50% - 1.5px) 2px)}
+.tools li::before{content:"";position:absolute;left:calc(50% - 1.5px);top:-30px;width:3px;height:32px;background:var(--ink)}
+@keyframes balance{from{transform:rotate(-3.5deg)}to{transform:rotate(3.5deg)}}
+.tools :is(svg,img){width:46px;height:46px;object-fit:contain;flex:none}.tools path{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linejoin:round;stroke-linecap:round}
+.tools span{font:24px/1 Pinceau,cursive;white-space:nowrap}.tools small{display:block;font:14px/1.3 Zen,sans-serif;margin-top:4px;opacity:.8}
+@media(max-width:1000px){.skill>div{padding-right:var(--g);justify-content:flex-end}.skill ul{gap:16px 20px;margin-top:18px}.skill h3{font-size:22px}.skill li p{font-size:15px;line-height:1.35}.tools{margin-top:16px}.tools :is(svg,img){width:36px;height:36px}}
+</style>
+<section class="ch skill" id="savoir-faire"><div>
+  <h2>Je tranche dans tes rushs</h2>
+  <ul>
+    <li><h3>Storytelling</h3><p>Tu envoies tes rushs ou une idée, on en fait une histoire qui accroche dès la première seconde.</p></li>
+    <li><h3>Clips et vlogs</h3><p>VOD Twitch découpées, vlogs YouTube, formats verticaux TikTok prêts à poster.</p></li>
+    <li><h3>Cinématiques 3D</h3><p>Persos, décors, caméra et effets, animés dans Unreal Engine 5 et Blender.</p></li>
+    <li><h3>Identité visuelle</h3><p>Intros de live, transitions et textes animés qui rendent ta chaîne reconnaissable.</p></li>
+  </ul>
+  <div class="tools"><ul id="tools" aria-label="Logiciels"></ul></div>
+</div></section>
+
+<style>
+.end>div{justify-content:center;padding-right:50vw}
+.end h2+p{margin-top:16px}
+.end dl{margin:30px 0 0;display:grid;gap:20px}.end dl div{display:grid;grid-template-columns:46px minmax(0,1fr);column-gap:18px;align-items:center}.end dl svg{grid-row:1/3;width:46px;height:46px;fill:none;stroke:var(--ink);stroke-width:3.2;stroke-linejoin:round;stroke-linecap:round}.end dl path{vector-effect:none}.end dt{color:var(--soft);font-size:15px}.end dd{margin:0;font-size:clamp(18px,1.8vw,24px);font-weight:700;overflow-wrap:anywhere}
+.end small{position:absolute;inset:auto 0 14px;font:clamp(20px,1.8vw,26px)/1 Pinceau,cursive;color:#fff;--n:#ff2d20;text-shadow:0 0 3px #fff8,0 0 9px var(--n),0 0 20px var(--n),0 0 42px var(--n),0 0 4px #000;animation:neon 5.5s linear infinite}
+@keyframes neon{0%,91%,95%,100%{opacity:1}93%{opacity:.62}}
+.end small{display:flex;justify-content:center;gap:clamp(20px,3vw,44px);align-items:center}.end small button{min-height:44px;text-shadow:inherit;transition:color .2s}.end small button:hover{color:#ffb3ac}
+.ch.end{height:150vh;height:150svh}
+@media(max-width:1000px){.end>div{padding-right:var(--g);padding-bottom:70px;justify-content:flex-end}}
+</style>
+<section class="ch end" id="contact"><div>
+  <h2>Alors, on commence quand ton projet&nbsp;?</h2>
+  <p>On en parle et on fait.</p>
+  <dl><div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 11h38v27H5zM5 12l19 15 19-15M5 38l14-14M43 38L29 24"/></svg><dt>E-mail</dt><dd><a href="mailto:baaptistemtzpro@gmail.com">baaptistemtzpro@gmail.com</a></dd></div><div><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 7h38v26H26l-10 9v-9H5zM15 20h.1M24 20h.1M33 20h.1"/></svg><dt>Discord</dt><dd>krooss__</dd></div></dl>
+  <small>© 2026 Krooss <button type="button" id="legal">Mentions légales</button></small>
+</div></section>
+</main>
+
+<style>
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;padding:16px var(--g);background:#050505;color:#f6f7f5}
+dialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:14px}
+dialog::backdrop{background:#050505}
+dialog>div{display:flex;justify-content:space-between;align-items:center;gap:16px}dialog>div button{min-height:44px;font-size:17px;text-decoration:underline;text-underline-offset:5px}
+#box{position:relative}#box>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#note a{text-underline-offset:5px}
+</style>
+<dialog id="player" aria-labelledby="pt"><div><h3 id="pt" style="font-size:32px"></h3><button type="button" id="close">Fermer</button></div><div id="box"></div><p id="note"></p></dialog>
+
+<style>
+#mentions[open]{display:block;overflow-y:auto}#mentions>div{position:sticky;top:-16px;background:#050505;padding:10px 0}#mentions h3{font-size:36px}
+#mentions article{max-width:680px;padding-bottom:60px}#mentions h4{font:400 25px/1.1 Pinceau,cursive;margin:30px 0 8px}#mentions p+p{margin-top:8px}
+#mentions mark{background:#ffc21a;color:#080808;padding:0 6px}
+</style>
+<dialog id="mentions" aria-labelledby="mt"><div><h3 id="mt">Mentions légales</h3><button type="button" id="mclose">Fermer</button></div><article>
+<h4>Éditeur du site</h4>
+<!-- À COMPLÉTER : remplace chaque <mark>…</mark> par ton information -->
+<p>Baptiste Martinez, sous le nom de Krooss, <mark>statut à préciser, par exemple entrepreneur individuel (EI)</mark></p>
+<p>Adresse : <mark>à compléter</mark></p>
+<p>Téléphone : <mark>à compléter</mark></p>
+<p>SIRET : <mark>à compléter</mark></p>
+<p>E-mail : baaptistemtzpro@gmail.com</p>
+<p>Directeur de la publication : Baptiste Martinez</p>
+<h4>Hébergeur</h4>
+<p>GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis. Téléphone : +1 877 448 4820. Site : github.com</p>
+<h4>Propriété intellectuelle</h4>
+<p>Les montages, les animations et le design de ce site sont réalisés par Krooss. Leur reproduction demande son accord écrit. Les jeux, musiques, personnages et marques visibles dans les vidéos appartiennent à leurs propriétaires respectifs.</p>
+<h4>Données personnelles</h4>
+<p>Ce site ne dépose aucun cookie, ne mesure pas son audience et ne contient aucun formulaire. Si tu écris par e-mail ou sur Discord, tes informations servent uniquement à te répondre, et tu peux demander leur suppression à la même adresse. L'hébergeur peut enregistrer l'adresse IP des visiteurs pour la sécurité de son service.</p>
+</article></dialog>
+
+<script type="module" src="js/site.js"></script>
+</body>
+</html>

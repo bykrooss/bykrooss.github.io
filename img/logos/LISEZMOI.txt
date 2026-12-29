@@ -1,0 +1,1 @@
+Mets ici les logos officiels (svg ou png), puis indique leur chemin dans LOGICIELS, dans js/contenu.js.
