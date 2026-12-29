@@ -230,7 +230,8 @@ async function start() {
 
   /* --- impacts --- */
   let pol = -1, hitT = -9e9, lastBig = -9e9, side = -1;
-  function hit(kind, color, now) { if (!fx) return; if (kind > 0 && now - lastBig < 1100) kind = 0; if (kind > 0) lastBig = now; hitT = now; P.kind.value = kind; P.acc.value.set(color); if (kind > 0) { body.classList.add("impact"); setTimeout(() => body.classList.remove("impact"), 270); } }
+  /* image d'impact, seulement quand on passe du papier à la nuit : fixe, sans secousse ni clignotement du menu */
+  function hit(kind, color, now) { if (!fx || !kind || now - lastBig < 1100) return; lastBig = hitT = now; P.kind.value = kind; P.acc.value.set(color); P.seed.value = 7 + Math.floor(now) % 60; }
   const paper = [new THREE.Color("#f3f4f2"), new THREE.Color("#050505")], inkC = [new THREE.Color("#080808"), new THREE.Color("#f6f7f5")];
 
   let last = performance.now(), slow = 0, frames = 0, running = true;
@@ -243,7 +244,7 @@ async function start() {
     if (a !== va) { de = a >= va ? 0 : 1; va = a; } if (f === 0) de = 0;
     /* av : avancée du passage dans le sens où l'on défile, de = 1 quand on remonte */
     const av = f === 0 ? 0 : de ? 1 - f : f, part = de ? b : a, vers = de ? a : b;
-    setActive(Math.abs(where(scrollY).s - Math.round(w.s)) > .45 ? -1 : f < .16 ? a : f > .84 ? b : -1);
+    setActive(Math.abs(where(scrollY).s - Math.round(w.s)) > .45 ? -1 : f < (trip ? .02 : .1) ? a : f > (trip ? .995 : .93) ? b : -1); /* le texte n'apparaît qu'une fois la page posée */
     const near = f === 0 ? a : Math.abs(av - .13) < .03 && (side === a || side === b) ? side : av < .13 ? part : vers, first = side < 0;
     if (near !== side) { const up = Math.max(near, side), dn = Math.min(near, side); side = near; const p = night[near];
       if (!first) { const col = near >= 1 && near <= NW ? CREATIONS[CH[near - 1][0]].couleur : "#e8202a"; if (Math.abs(up - dn) > 1 || p !== pol) hit(up === K && dn === C ? 2 : p !== pol ? 1 : 0, col, now); else if (near <= NW && near) hit(0, col, now); }
@@ -259,8 +260,8 @@ async function start() {
     DU.uZ.value = (a + smooth(f)) * 9 + clock * .12;
     const o = clamp((av - .13) / .8); P.ouv.value = f === 0 ? 0 : o * o * (2.2 - 1.2 * o) * .95; P.fil.value = av > 0 && o < .25 ? smooth(clamp((av - .03) / .1)) : 0; P.pente.value = a % 2 ? -1 : 1;
     /* temps d'animation par images tenues, comme en animation */
-    const el = now - hitT, st = el < 65 ? 0 : el < 150 ? 1 : el < 240 ? 2 : 3 + Math.floor((el - 240) / 75); P.k.value = P.kind.value > .5 ? st : Math.floor(el / 60); if (P.kind.value < .5 && P.k.value > 5) P.k.value = 9;
-    P.seed.value = small && el > 900 && clock - sabre > .5 ? 7 : Math.floor(now / 83) % 97; const coup = clock - sabre; const sk = el < 420 && !calm ? (1 - el / 420) * (P.kind.value > .5 ? .02 : .009) * (small ? (P.kind.value > .5 ? .35 : 0) : 1) : 0; P.sh.value.set((Math.floor(now / 45) % 2 ? 1 : -1) * sk, (Math.floor(now / 70) % 2 ? 1 : -1) * sk * .7); if (!small && coup > .05 && coup < .3 && a === 0) P.sh.value.x += (Math.floor(now / 45) % 2 ? 1 : -1) * .006 * (1 - coup / .3);
+    const el = now - hitT, st = el < 65 ? 0 : el < 150 ? 1 : el < 240 ? 2 : 9; P.k.value = P.kind.value > .5 ? st : 9;
+    if (el > 260 && f > 0) P.acc.value.set(b >= 1 && b <= NW ? CREATIONS[CH[b - 1][0]].couleur : "#e8202a"); /* couleur de la lame ; plus aucune secousse */
     /* une seule page au repos, deux pendant le passage : celle qui arrive avance depuis le fond */
     if (f > 0 && o > 0) page(vers, vers === a ? 1 : 0, rt2, 2.6 * (1 - o) * (1 - o));
     page(part, f === 0 ? w.h : part === a ? 1 : 0, rt, -1.1 * o);

@@ -62,7 +62,7 @@ main{overflow-x:clip;position:relative;z-index:2;pointer-events:none}main :is(a,
 .ch{height:210vh;height:210svh}.ch>div{position:sticky;top:0;height:100vh;height:100svh;padding:84px var(--g) clamp(28px,5vh,64px);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start}
 .ch>div>*{transition:opacity .3s,clip-path .55s cubic-bezier(.6,0,.1,1);clip-path:inset(-20% -20% -20% -10%)}
 .js .ch:not(.on)>div>*{opacity:0;clip-path:inset(-20% 100% -20% -10%);transition-duration:.18s}
-.impact :is(main,.top){opacity:0}
+
 .hero>div{align-items:center!important}
 .hero h1{font-size:clamp(88px,18vw,260px);line-height:.8}
 /* une fois la scène prête, les lettres 3D remplacent le titre (gardé pour les lecteurs d'écran) */
@@ -81,7 +81,7 @@ main{overflow-x:clip;position:relative;z-index:2;pointer-events:none}main :is(a,
 <style>
 #down{position:fixed;left:50%;bottom:12px;z-index:4;translate:-50% 0;width:78px;height:60px;display:grid;place-items:center;background:#080808;clip-path:polygon(4% 12%,40% 3%,97% 0,100% 55%,95% 96%,48% 100%,2% 93%,0 50%);opacity:0;visibility:hidden;transition:opacity .3s,visibility .3s}
 #down.show{opacity:1;visibility:visible}#down:hover{background:#2a0503}
-.impact #down{opacity:0}
+
 #down svg,.neon svg{width:46px;height:38px;fill:none;stroke:#fff;stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 5px #ff2d20) drop-shadow(0 0 11px #ff2d20);animation:fleche 1.3s ease-in-out infinite alternate}
 </style>
 <button type="button" id="down" aria-label="Chapitre suivant"><svg viewBox="0 0 48 40" aria-hidden="true"><path d="M6 6l18 13L42 6M6 21l18 13 18-13"/></svg></button>
@@ -252,6 +252,6 @@ dialog>div{display:flex;justify-content:space-between;align-items:center;gap:16p
 <p>Ce site ne dépose aucun cookie, ne mesure pas son audience et ne contient aucun formulaire. Si tu écris par e-mail ou sur Discord, tes informations servent uniquement à te répondre, et tu peux demander leur suppression à la même adresse. L'hébergeur peut enregistrer l'adresse IP des visiteurs pour la sécurité de son service.</p>
 </article></dialog>
 
-<script type="module" src="js/site.js?v=5"></script>
+<script type="module" src="js/site.js?v=6"></script>
 </body>
 </html>
